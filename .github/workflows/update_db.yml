@@ -122,7 +122,7 @@ jobs:
       - name: Create dated release
         if: steps.check_changes.outputs.changed == 'true'
         env:
-          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           # Elimina release esistente se presente (utile per re-run falliti)
           gh release delete "db-${{ env.BUILD_DATE }}" --yes 2>/dev/null || true
@@ -176,7 +176,7 @@ jobs:
       - name: Create latest release (moving tag)
         if: steps.check_changes.outputs.changed == 'true'
         env:
-          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           # Elimina release esistente se presente
           gh release delete latest-db --yes --cleanup-tag 2>/dev/null || true
@@ -204,7 +204,7 @@ jobs:
       - name: Prune old dated releases
         if: steps.check_changes.outputs.changed == 'true'
         env:
-          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           # Keep only the newest 14 db-* releases (each ~130 MB); latest-db is untouched
           gh release list --repo "${{ github.repository }}" --limit 1000 --json tagName             -q '[.[].tagName | select(startswith("db-"))] | sort | reverse | .[14:] | .[]'             | xargs -r -n1 gh release delete --repo "${{ github.repository }}" --yes --cleanup-tag
